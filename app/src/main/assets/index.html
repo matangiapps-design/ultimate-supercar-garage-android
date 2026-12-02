@@ -1,1 +1,127 @@
-PLACEHOLDER
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080b10">
+<title>SUPER CAR GARAGE</title>
+<style>
+:root{--bg:#080b10;--panel:#111722;--line:#263243;--text:#f4f7fb;--muted:#8c9aab;--accent:#a8ff3e}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+#app{height:100%;display:grid;grid-template-rows:64px 1fr 104px}
+header{display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--line);background:#0b1018;z-index:3}
+.brand{font-weight:900;letter-spacing:2px;font-size:16px}.brand span{color:var(--accent)}.sub{font-size:10px;color:var(--muted);letter-spacing:2px;margin-top:4px}
+.topright{display:flex;gap:10px;align-items:center}.pill{border:1px solid var(--line);border-radius:20px;padding:8px 12px;font-size:11px;color:var(--muted)}
+main{min-height:0;display:grid;grid-template-columns:250px 1fr 240px}
+aside{background:rgba(13,19,29,.96);padding:16px;overflow:auto;z-index:2}
+.left{border-right:1px solid var(--line)}.right{border-left:1px solid var(--line)}
+h2{font-size:11px;letter-spacing:2px;color:var(--muted);margin:4px 0 14px}
+.carlist{display:flex;flex-direction:column;gap:8px}
+.caritem{border:1px solid var(--line);background:#101722;color:var(--text);padding:11px;border-radius:9px;text-align:left;cursor:pointer}
+.caritem.active{border-color:var(--accent);background:#18251a}
+.caritem strong{display:block;font-size:12px}.caritem small{color:var(--muted);font-size:10px;display:block;margin-top:4px}
+#stage{position:relative;min-width:0;min-height:0;background:radial-gradient(ellipse at 50% 45%,#1b2634 0%,#0a0f17 58%,#070a0f 100%)}
+#view{width:100%;height:100%;display:block}
+.hud{position:absolute;top:18px;left:20px;pointer-events:none}.eyebrow{font-size:10px;color:var(--accent);letter-spacing:3px}.carname{font-size:clamp(20px,3vw,34px);font-weight:900;margin-top:7px}.spec{font-size:11px;color:#aab6c4;margin-top:7px}
+#loading{position:absolute;inset:0;display:grid;place-items:center;background:#080b10;color:var(--muted);z-index:5;text-align:center;padding:24px}
+#loading.hidden{display:none}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+button{font:inherit}.action{border:1px solid var(--line);background:#18212e;color:var(--text);padding:10px 12px;border-radius:8px;font-size:11px;cursor:pointer}
+.action.primary{background:var(--accent);border-color:var(--accent);color:#10150a;font-weight:800}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 20px}.swatch{width:25px;height:25px;border-radius:50%;border:2px solid #66717d;cursor:pointer}.swatch.selected{outline:2px solid var(--accent);outline-offset:3px}
+.stat{padding:12px 0;border-bottom:1px solid var(--line)}.stat label{font-size:9px;color:var(--muted);letter-spacing:1px}.stat strong{display:block;font-size:18px;margin-top:4px}
+#drivebar{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;background:#0b1018;border-top:1px solid var(--line);gap:18px;z-index:3}
+.speed{min-width:100px}.speed strong{font-size:28px}.speed small{font-size:9px;color:var(--muted);display:block;letter-spacing:1px}
+.controls{display:flex;align-items:center;gap:7px}.key{width:38px;height:34px;border:1px solid var(--line);border-radius:7px;display:grid;place-items:center;color:#b8c5d3;font-size:11px;background:#121a26}
+.drivehint{font-size:10px;color:var(--muted);text-align:right}
+#touch{display:none;gap:8px}.touchbtn{width:48px;height:42px;border-radius:9px;border:1px solid var(--line);background:#172130;color:white;font-size:16px}
+@media(max-width:850px){main{grid-template-columns:190px 1fr}.right{display:none}aside{padding:12px}.caritem{padding:9px}#app{grid-template-rows:56px 1fr 90px}header{padding:0 12px}}
+@media(max-width:560px){main{grid-template-columns:1fr} .left{position:absolute;bottom:90px;left:8px;width:145px;max-height:36%;background:rgba(8,12,18,.88);border:1px solid var(--line);border-radius:10px}#stage{grid-column:1} .topright .pill:first-child{display:none}.drivehint{display:none}#touch{display:flex}.controls{display:none}#drivebar{padding:10px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><div><div class="brand">SUPER <span>CAR</span> GARAGE</div><div class="sub">INTERACTIVE 3D SHOWROOM</div></div><div class="topright"><div class="pill">ANDROID PROTOTYPE</div><div class="pill" id="connection">3D ENGINE STARTING</div></div></header>
+<main>
+<aside class="left"><h2>SELECT VEHICLE</h2><div class="carlist" id="carlist"></div></aside>
+<section id="stage"><canvas id="view"></canvas><div class="hud"><div class="eyebrow">GARAGE / 001</div><div class="carname" id="hudname">APEX GT</div><div class="spec" id="hudspec">HYPERCAR · AWD · 800 HP</div></div><div id="loading">Loading 3D showroom…<br><small>Internet connection is required for this prototype's Three.js library.</small></div></section>
+<aside class="right"><h2>CONFIGURATION</h2><div class="stat"><label>POWER</label><strong id="power">800 HP</strong></div><div class="stat"><label>DRIVETRAIN</label><strong id="drive">AWD</strong></div><div class="stat"><label>TOP SPEED</label><strong id="top">350 KM/H</strong></div><h2 style="margin-top:22px">PAINT FINISH</h2><div class="swatches" id="swatches"></div><button class="action primary" id="reset">RESET CAR</button><p style="font-size:10px;line-height:1.6;color:var(--muted);margin-top:20px">Prototype uses procedural 3D geometry. Licensed, high-detail vehicle models and full physics will be added in the production build.</p></aside>
+</main>
+<footer id="drivebar"><div class="speed"><strong id="speed">0</strong><small>KM/H · SIMULATED SPEED</small></div><div class="controls"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span></div><div id="touch"><button class="touchbtn" data-key="a">◀</button><button class="touchbtn" data-key="w">▲</button><button class="touchbtn" data-key="s">▼</button><button class="touchbtn" data-key="d">▶</button></div><div class="drivehint">W / ▲ ACCELERATE &nbsp; S / ▼ BRAKE &nbsp; A D / ◀ ▶ STEER<br>DRAG TO ORBIT CAMERA · SCROLL TO ZOOM</div></footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+const cars=[
+{name:"APEX GT",type:"HYPERCAR",hp:800,drive:"AWD",top:350,color:0xa8ff3e},
+{name:"VORTEX S",type:"SUPERCAR",hp:710,drive:"RWD",top:330,color:0xd9233c},
+{name:"NOVA R",type:"ELECTRIC HYPERCAR",hp:1020,drive:"AWD",top:355,color:0x4b8cff},
+{name:"PHANTOM X",type:"GRAND TOURER",hp:620,drive:"AWD",top:315,color:0xaaaaaa},
+{name:"TITAN RS",type:"TRACK SPECIAL",hp:900,drive:"RWD",top:340,color:0xff8c22},
+{name:"STRADA GT",type:"ITALIAN SUPERCAR",hp:770,drive:"RWD",top:325,color:0x14b88a},
+{name:"ECLIPSE R",type:"HYPERCOUPE",hp:950,drive:"AWD",top:360,color:0x8a61d5},
+{name:"MONARCH S",type:"LUXURY PERFORMANCE",hp:600,drive:"AWD",top:300,color:0xf1f1f1}
+];
+const paints=[0xa8ff3e,0xe52c43,0x2879ff,0xf0f0f0,0x15191f,0xff8a25,0x9b6be8,0x13b98c];
+let selected=0, car=null, wheels=[], speed=0, yaw=0;
+const keys={w:false,a:false,s:false,d:false};
+const canvas=document.getElementById('view');
+const loading=document.getElementById('loading');
+function setStatus(t){document.getElementById('connection').textContent=t}
+if(!window.THREE){loading.innerHTML='3D library could not load.<br><small>Connect to the internet and reopen the app.</small>';setStatus('ENGINE OFF');return;}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b111a);scene.fog=new THREE.Fog(0x0b111a,22,65);
+const camera=new THREE.PerspectiveCamera(42,1,.1,150);camera.position.set(7,5.2,9);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,.8,0);controls.maxPolarAngle=Math.PI*.48;controls.minDistance=4;controls.maxDistance=17;
+scene.add(new THREE.HemisphereLight(0xb9d5ff,0x20202b,1.35));
+const keyLight=new THREE.DirectionalLight(0xffffff,2.2);keyLight.position.set(5,10,7);keyLight.castShadow=true;scene.add(keyLight);
+const rim=new THREE.PointLight(0x8bbaff,30,22);rim.position.set(-6,4,-4);scene.add(rim);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({color:0x101722,roughness:.82,metalness:.15}));floor.rotation.x=-Math.PI/2;floor.position.y=-.04;floor.receiveShadow=true;scene.add(floor);
+const grid=new THREE.GridHelper(80,80,0x344457,0x1b2634);grid.position.y=-.025;scene.add(grid);
+const platform=new THREE.Mesh(new THREE.CylinderGeometry(4.3,4.3,.16,80),new THREE.MeshStandardMaterial({color:0x171f2a,metalness:.55,roughness:.42}));platform.position.y=.02;platform.receiveShadow=true;scene.add(platform);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(4.05,.025,8,100),new THREE.MeshBasicMaterial({color:0xa8ff3e}));ring.rotation.x=Math.PI/2;ring.position.y=.115;scene.add(ring);
+function mat(color,metal=.25,rough=.35){return new THREE.MeshStandardMaterial({color,metalness:metal,roughness:rough});}
+function box(parent,w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
+function buildCar(color){
+const g=new THREE.Group(), paint=mat(color,.72,.22), glass=mat(0x101b29,.65,.12), rubber=mat(0x080a0d,.05,.92), alloy=mat(0x9ca8b7,.85,.22), lamp=mat(0xeaf5ff,.25,.12);
+box(g,3.6,.48,1.55,0,.72,0,paint);
+const nose=box(g,1.05,.28,1.5,1.78,.66,0,paint);nose.rotation.z=-.05;
+const rear=box(g,.85,.38,1.48,-1.78,.76,0,paint);rear.rotation.z=.05;
+const cabin=box(g,1.75,.65,1.22,-.05,1.22,0,glass);cabin.rotation.z=-.02;
+box(g,1.8,.12,1.3,-.05,1.55,0,paint);
+box(g,.12,.08,1.48,2.12,.73,0,mat(0x171b22,.45,.4));
+box(g,.12,.09,1.5,-2.08,.91,0,mat(0x171b22,.45,.4));
+for(const z of [-.82,.82]){box(g,.32,.12,.12,1.85,.78,z, lamp);box(g,.25,.1,.1,-2.17,.86,z,mat(0xff263d,.15,.25));}
+wheels=[];
+for(const x of [-1.22,1.22])for(const z of [-.86,.86]){
+const wheel=new THREE.Group();wheel.position.set(x,.48,z);
+const tire=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.28,28),rubber);tire.rotation.x=Math.PI/2;tire.castShadow=true;wheel.add(tire);
+const rimmesh=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.292,24),alloy);rimmesh.rotation.x=Math.PI/2;wheel.add(rimmesh);
+const hub=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.3,16),mat(0x303b49,.8,.2));hub.rotation.x=Math.PI/2;wheel.add(hub);g.add(wheel);wheels.push(wheel);
+}
+const spoiler=box(g,.18,.08,1.45,-1.65,1.25,0,mat(0x171d27,.55,.25));box(g,.12,.32,.12,-1.72,1.1,-.5,mat(0x171d27));box(g,.12,.32,.12,-1.72,1.1,.5,mat(0x171d27));
+g.position.y=.08;scene.add(g);return g;
+}
+function changeCar(i){selected=i;const c=cars[i];if(car)scene.remove(car);car=buildCar(c.color);yaw=0;speed=0;car.rotation.y=yaw;
+document.getElementById('hudname').textContent=c.name;document.getElementById('hudspec').textContent=c.type+' · '+c.drive+' · '+c.hp+' HP;
+document.getElementById('power').textContent=c.hp+' HP';document.getElementById('drive').textContent=c.drive;document.getElementById('top').textContent=c.top+' KM/H';document.getElementById('speed').textContent='0';
+document.querySelectorAll('.caritem').forEach((e,j)=>e.classList.toggle('active',j===i));}
+const list=document.getElementById('carlist');cars.forEach((c,i)=>{const b=document.createElement('button');b.className='caritem'+(i===0?' active':'');b.innerHTML='<strong>'+c.name+'</strong><small>'+c.type+' · '+c.hp+' HP</small>';b.onclick=()=>changeCar(i);list.appendChild(b)});
+const sw=document.getElementById('swatches');paints.forEach((p,i)=>{const b=document.createElement('button');b.className='swatch'+(i===0?' selected':'');b.style.background='#'+p.toString(16).padStart(6,'0');b.setAttribute('aria-label','Paint color '+(i+1));b.onclick=()=>{if(car){car.traverse(o=>{if(o.isMesh&&o.material&&o.material.color&&o.material!==undefined&&o.geometry.type==='BoxGeometry'&&o.material.metalness>.5)o.material.color.setHex(p);});}document.querySelectorAll('.swatch').forEach((x,j)=>x.classList.toggle('selected',j===i));};sw.appendChild(b)});
+document.getElementById('reset').onclick=()=>{if(car){car.position.set(0,.08,0);yaw=0;car.rotation.set(0,0,0);speed=0;document.getElementById('speed').textContent='0';}};
+function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
+window.addEventListener('resize',resize);resize();changeCar(0);
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k in keys){keys[k]=true;e.preventDefault();}});
+window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k in keys)keys[k]=false;});
+document.querySelectorAll('.touchbtn').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{keys[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false));});
+function animate(){requestAnimationFrame(animate);if(car){if(keys.w)speed=Math.min(speed+0.45,cars[selected].top);else if(keys.s)speed=Math.max(0,speed-.85);else speed=Math.max(0,speed-.12);
+const steer=(keys.a?1:0)-(keys.d?1:0);if(speed>1)yaw+=steer*.006*Math.min(speed/80,1);
+car.rotation.y=yaw;const distance=speed*.00065;car.position.x-=Math.sin(yaw)*distance;car.position.z-=Math.cos(yaw)*distance;
+wheels.forEach(w=>w.rotation.x+=speed*.0009);document.getElementById('speed').textContent=Math.round(speed);}
+controls.update();renderer.render(scene,camera);}
+animate();loading.classList.add('hidden');setStatus('3D ENGINE READY');
+})();
+</script>
+</body>
+</html>
