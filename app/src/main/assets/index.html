@@ -104,7 +104,7 @@ const spoiler=box(g,.18,.08,1.45,-1.65,1.25,0,mat(0x171d27,.55,.25));box(g,.12,.
 g.position.y=.08;scene.add(g);return g;
 }
 function changeCar(i){selected=i;const c=cars[i];if(car)scene.remove(car);car=buildCar(c.color);yaw=0;speed=0;car.rotation.y=yaw;
-document.getElementById('hudname').textContent=c.name;document.getElementById('hudspec').textContent=c.type+' · '+c.drive+' · '+c.hp+' HP;
+document.getElementById('hudname').textContent=c.name;document.getElementById('hudspec').textContent=c.type+' · '+c.drive+' · '+c.hp+' HP';
 document.getElementById('power').textContent=c.hp+' HP';document.getElementById('drive').textContent=c.drive;document.getElementById('top').textContent=c.top+' KM/H';document.getElementById('speed').textContent='0';
 document.querySelectorAll('.caritem').forEach((e,j)=>e.classList.toggle('active',j===i));}
 const list=document.getElementById('carlist');cars.forEach((c,i)=>{const b=document.createElement('button');b.className='caritem'+(i===0?' active':'');b.innerHTML='<strong>'+c.name+'</strong><small>'+c.type+' · '+c.hp+' HP</small>';b.onclick=()=>changeCar(i);list.appendChild(b)});
